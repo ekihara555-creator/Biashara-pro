@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Biashara Pro — Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root {
+    --red: #dc2626; --red-dark: #991b1b; --red-light: #fee2e2;
+    --green: #16a34a; --green-light: #dcfce7;
+    --gold: #d97706; --gold-light: #fef3c7;
+    --bg: #0f0f0f; --card: #1a1a1a; --border: #2a2a2a;
+    --text: #f5f5f5; --muted: #888;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+
+  /* LOGIN */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(ellipse at top, #1a0505 0%, #0f0f0f 60%);
+  }
+  .login-box { width: 100%; max-width: 360px; }
+  .login-logo { text-align: center; margin-bottom: 32px; }
+  .login-logo .big-b { font-size: 72px; font-weight: 900; background: linear-gradient(135deg, #dc2626, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+  .login-logo h1 { font-size: 18px; font-weight: 700; color: #f5f5f5; margin-top: 4px; }
+  .login-logo p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .login-box input {
+    width: 100%; padding: 16px; background: #1a1a1a; border: 2px solid var(--border);
+    border-radius: 12px; color: var(--text); font-size: 18px; font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 4px; text-align: center; margin-bottom: 12px; outline: none;
+    transition: border 0.2s;
+  }
+  .login-box input:focus { border-color: var(--red); }
+  .login-btn {
+    width: 100%; padding: 16px; background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 800;
+    font-family: 'Space Grotesk', sans-serif; cursor: pointer; letter-spacing: 0.5px;
+  }
+  .login-err { color: #f87171; font-size: 13px; text-align: center; margin-top: 8px; display: none; }
+
+  /* MAIN APP */
+  #mainApp { display: none; max-width: 480px; margin: 0 auto; padding: 16px; }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .top-bar h1 { font-size: 18px; font-weight: 800; }
+  .top-bar span { font-size: 11px; color: var(--muted); }
+  .logout-btn { background: none; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stat-box.green .stat-num { color: #4ade80; }
+  .stat-box.red .stat-num { color: #f87171; }
+  .stat-box.gold .stat-num { color: #fbbf24; }
+
+  /* GENERATE SECTION */
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .section-title { font-size: 14px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  .form-row { margin-bottom: 12px; }
+  .form-row label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+  .form-row input, .form-row select {
+    width: 100%; padding: 12px; background: #111; border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px; font-family: 'Space Grotesk', sans-serif;
+    outline: none; transition: border 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--red); }
+  .form-row select option { background: #1a1a1a; }
+
+  .gen-btn {
+    width: 100%; padding: 14px; background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 800;
+    font-family: 'Space Grotesk', sans-serif; cursor: pointer; margin-top: 4px;
+  }
+
+  /* GENERATED CODE DISPLAY */
+  #codeResult { display: none; margin-top: 14px; background: #0a0a0a; border: 2px solid #16a34a; border-radius: 14px; padding: 16px; }
+  .code-display { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: #4ade80; text-align: center; letter-spacing: 4px; margin: 8px 0; }
+  .code-type-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+  .badge-act { background: #16a34a22; color: #4ade80; border: 1px solid #16a34a; }
+  .badge-rn { background: #d9770622; color: #fbbf24; border: 1px solid #d97706; }
+  .code-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .copy-btn { padding: 10px; background: #1a1a1a; border: 1px solid var(--border); color: var(--text); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
+  .wa-btn { padding: 10px; background: #16a34a; border: none; color: white; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
+
+  /* CODES LIST */
+  .search-bar {
+    width: 100%; padding: 11px 14px; background: #111; border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px; font-family: 'Space Grotesk', sans-serif;
+    outline: none; margin-bottom: 12px;
+  }
+  .filter-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ftab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1.5px solid var(--border); background: none; color: var(--muted); font-family: 'Space Grotesk', sans-serif; transition: all 0.2s; }
+  .ftab.active { background: var(--red); border-color: var(--red); color: white; }
+
+  .code-item {
+    background: #111; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    margin-bottom: 10px; position: relative;
+  }
+  .code-item.used { border-color: #1f2937; opacity: 0.7; }
+  .ci-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .ci-code { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; color: #f5f5f5; letter-spacing: 2px; }
+  .ci-status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+  .status-unused { background: #16a34a22; color: #4ade80; }
+  .status-used { background: #1f293744; color: #6b7280; }
+  .ci-meta { font-size: 12px; color: var(--muted); }
+  .ci-meta span { margin-right: 10px; }
+  .ci-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .ci-btn { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; font-family: 'Space Grotesk', sans-serif; }
+  .ci-wa { background: #16a34a; color: white; }
+  .ci-copy { background: #1f2937; color: #d1d5db; }
+  .ci-del { background: #7f1d1d; color: #fca5a5; margin-left: auto; }
+  .ci-reset { background: #1d3557; color: #93c5fd; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-state .emoji { font-size: 40px; margin-bottom: 10px; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1a1a1a; border: 1px solid #333; color: #f5f5f5; padding: 12px 20px;
+    border-radius: 40px; font-size: 13px; font-weight: 600; transition: transform 0.3s;
+    z-index: 9999; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="big-b">B</div>
+      <h1>Biashara Pro Admin</h1>
+      <p>Code Management Dashboard</p>
+    </div>
+    <input type="password" id="pinInput" placeholder="Enter PIN" maxlength="10"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">🔐 Login</button>
+    <div class="login-err" id="loginErr">Wrong PIN. Try again.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <div class="top-bar">
+    <div>
+      <h1>🛡️ Admin Panel</h1>
+      <span>Biashara Pro Codes</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-box green">
+      <div class="stat-num" id="statUnused">0</div>
+      <div class="stat-label">Available</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-num" id="statUsed">0</div>
+      <div class="stat-label">Used</div>
+    </div>
+    <div class="stat-box gold">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+
+  <!-- GENERATE CODE -->
+  <div class="section">
+    <div class="section-title">➕ Generate New Code</div>
+
+    <div class="form-row">
+      <label>Buyer Name</label>
+      <input type="text" id="buyerName" placeholder="e.g. John Kamau">
+    </div>
+    <div class="form-row">
+      <label>Buyer Phone (for WhatsApp)</label>
+      <input type="tel" id="buyerPhone" placeholder="e.g. 0712345678">
+    </div>
+    <div class="form-row">
+      <label>Code Type</label>
+      <select id="codeType">
+        <option value="ACT">🔑 Activation Code (New Customer — Ksh 200)</option>
+        <option value="RN">🔄 Renewal Code (Existing Customer)</option>
+      </select>
+    </div>
+
+    <button class="gen-btn" onclick="generateCode()">⚡ Generate Code</button>
+
+    <div id="codeResult">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Generated Code:</div>
+      <div id="codeBadgeWrap" style="text-align:center;"></div>
+      <div class="code-display" id="generatedCode">BP-XXX-XXX</div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;" id="codeForName"></div>
+      <div class="code-actions">
+        <button class="copy-btn" onclick="copyGeneratedCode()">📋 Copy Code</button>
+        <button class="wa-btn" onclick="sendViaWhatsApp()">💬 Send WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODES LIST -->
+  <div class="section">
+    <div class="section-title">📋 All Codes</div>
+    <input class="search-bar" type="text" placeholder="🔍 Search buyer name or code..." oninput="renderList(this.value)">
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="setFilter('all',this)">All</button>
+      <button class="ftab" onclick="setFilter('unused',this)">Available</button>
+      <button class="ftab" onclick="setFilter('used',this)">Used</button>
+      <button class="ftab" onclick="setFilter('ACT',this)">Activation</button>
+      <button class="ftab" onclick="setFilter('RN',this)">Renewal</button>
+    </div>
+    <div id="codesList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──
+const ADMIN_PIN  = '1234';   // ← Change this to your secret PIN
+const ADMIN_KEY  = 'bpadmin_codes';
+const MY_PHONE   = '254111543736'; // ← Your WhatsApp number (with country code, no +)
+
+let currentFilter = 'all';
+let lastGenerated = null;
+
+// ── AUTH ──
+function doLogin() {
+  const pin = document.getElementById('pinInput').value.trim();
+  if (pin === ADMIN_PIN) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    renderAll();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('pinInput').value = '';
+  }
+}
+
+function logout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('pinInput').value = '';
+}
+
+// ── STORAGE ──
+function getCodes() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveCodes(codes) {
+  localStorage.setItem(ADMIN_KEY, JSON.stringify(codes));
+}
+
+// ── GENERATE ──
+function makeCode(type) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rand = n => Array.from({length:n}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  const prefix = type === 'ACT' ? 'BP' : 'RN';
+  return `${prefix}-${rand(3)}-${rand(3)}`;
+}
+
+function generateCode() {
+  const buyer = document.getElementById('buyerName').value.trim();
+  const phone = document.getElementById('buyerPhone').value.trim().replace(/\s/g,'');
+  const type  = document.getElementById('codeType').value;
+
+  if (!buyer) { showToast('⚠️ Enter buyer name'); return; }
+  if (!phone) { showToast('⚠️ Enter buyer phone'); return; }
+
+  // Format phone to international
+  let intlPhone = phone.replace(/^0/, '254');
+
+  // Generate unique code
+  let codes = getCodes();
+  let code;
+  do { code = makeCode(type); } while (codes.find(c => c.code === code));
+
+  const entry = {
+    code,
+    type,
+    buyer,
+    phone: intlPhone,
+    status: 'unused',
+    created: new Date().toLocaleDateString('en-KE'),
+    deviceId: null,
+    usedDate: null,
+  };
+
+  codes.unshift(entry);
+  saveCodes(codes);
+
+  lastGenerated = entry;
+
+  // Show result
+  document.getElementById('generatedCode').textContent = code;
+  document.getElementById('codeForName').textContent = `For: ${buyer} | ${type === 'ACT' ? 'Activation' : 'Renewal'}`;
+  const badge = type === 'ACT'
+    ? '<span class="code-type-badge badge-act">🔑 ACTIVATION</span>'
+    : '<span class="code-type-badge badge-rn">🔄 RENEWAL</span>';
+  document.getElementById('codeBadgeWrap').innerHTML = badge;
+  document.getElementById('codeResult').style.display = 'block';
+
+  renderAll();
+  showToast('✅ Code generated!');
+
+  // Clear form
+  document.getElementById('buyerName').value = '';
+  document.getElementById('buyerPhone').value = '';
+}
+
+function copyGeneratedCode() {
+  if (!lastGenerated) return;
+  navigator.clipboard.writeText(lastGenerated.code).catch(() => {
+    // Fallback
+    const el = document.createElement('textarea');
+    el.value = lastGenerated.code;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+  });
+  showToast('📋 Code copied!');
+}
+
+function sendViaWhatsApp() {
+  if (!lastGenerated) return;
+  const c = lastGenerated;
+  const isAct = c.type === 'ACT';
+  const msg = isAct
+    ? `🎉 Hello ${c.buyer}!\n\nYour *Biashara Pro* activation code is:\n\n*${c.code}*\n\nOpen the app, enter this code to activate. Enjoy unlimited access! 🚀\n\n_Biashara Pro — Smart Business_`
+    : `🔄 Hello ${c.buyer}!\n\nYour *Biashara Pro* renewal code is:\n\n*${c.code}*\n\nEnter this in the app to renew your access.\n\n_Biashara Pro — Smart Business_`;
+
+  window.open(`https://wa.me/${c.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ── LIST ──
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function renderList(search = '') {
+  let codes = getCodes();
+
+  if (currentFilter === 'unused') codes = codes.filter(c => c.status === 'unused');
+  else if (currentFilter === 'used') codes = codes.filter(c => c.status === 'used');
+  else if (currentFilter === 'ACT') codes = codes.filter(c => c.type === 'ACT');
+  else if (currentFilter === 'RN') codes = codes.filter(c => c.type === 'RN');
+
+  if (search) {
+    const q = search.toLowerCase();
+    codes = codes.filter(c => c.code.toLowerCase().includes(q) || c.buyer.toLowerCase().includes(q));
+  }
+
+  const el = document.getElementById('codesList');
+  if (!codes.length) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">🗂️</div><div>No codes found</div></div>`;
+    return;
+  }
+
+  el.innerHTML = codes.map(c => {
+    const used = c.status === 'used';
+    const typeBadge = c.type === 'ACT'
+      ? '<span class="code-type-badge badge-act">🔑 ACT</span>'
+      : '<span class="code-type-badge badge-rn">🔄 RN</span>';
+    return `
+      <div class="code-item ${used ? 'used' : ''}">
+        <div class="ci-top">
+          <div class="ci-code">${c.code}</div>
+          <span class="ci-status ${used ? 'status-used' : 'status-unused'}">${used ? '✓ Used' : '● Available'}</span>
+        </div>
+        <div class="ci-meta">
+          ${typeBadge}
+          <span>👤 ${c.buyer}</span>
+          <span>📅 ${c.created}</span>
+          ${used && c.usedDate ? `<span>✓ ${c.usedDate}</span>` : ''}
+        </div>
+        <div class="ci-actions">
+          <button class="ci-btn ci-copy" onclick="copyCode('${c.code}')">📋 Copy</button>
+          <button class="ci-btn ci-wa" onclick="sendCodeWA('${c.code}')">💬 WhatsApp</button>
+          ${used ? `<button class="ci-btn ci-reset" onclick="resetCode('${c.code}')">↺ Reset</button>` : ''}
+          <button class="ci-btn ci-del" onclick="deleteCode('${c.code}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderStats() {
+  const codes = getCodes();
+  document.getElementById('statTotal').textContent  = codes.length;
+  document.getElementById('statUnused').textContent = codes.filter(c => c.status === 'unused').length;
+  document.getElementById('statUsed').textContent   = codes.filter(c => c.status === 'used').length;
+}
+
+function renderAll() { renderStats(); renderList(); }
+
+function copyCode(code) {
+  navigator.clipboard.writeText(code).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = code; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+  });
+  showToast('📋 ' + code + ' copied!');
+}
+
+function sendCodeWA(code) {
+  const codes = getCodes();
+  const c = codes.find(x => x.code === code);
+  if (!c) return;
+  const isAct = c.type === 'ACT';
+  const msg = isAct
+    ? `🎉 Hello ${c.buyer}!\n\nYour *Biashara Pro* activation code is:\n\n*${c.code}*\n\nOpen the app, enter this code to activate. Enjoy unlimited access! 🚀\n\n_Biashara Pro — Smart Business_`
+    : `🔄 Hello ${c.buyer}!\n\nYour *Biashara Pro* renewal code is:\n\n*${c.code}*\n\nEnter this in the app to renew your access.\n\n_Biashara Pro — Smart Business_`;
+  window.open(`https://wa.me/${c.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function resetCode(code) {
+  if (!confirm(`Reset code ${code}? It can be used again on a new device.`)) return;
+  const codes = getCodes();
+  const c = codes.find(x => x.code === code);
+  if (c) { c.status = 'unused'; c.deviceId = null; c.usedDate = null; }
+  saveCodes(codes);
+  renderAll();
+  showToast('↺ Code reset!');
+}
+
+function deleteCode(code) {
+  if (!confirm(`Delete code ${code}? This cannot be undone.`)) return;
+  const codes = getCodes().filter(c => c.code !== code);
+  saveCodes(codes);
+  renderAll();
+  showToast('🗑️ Deleted');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Allow Enter on PIN
+document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
